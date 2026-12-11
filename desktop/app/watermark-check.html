@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗印检测 · yidaobujian</title>
+<link rel="stylesheet" href="/theme.css">
+<script defer src="/ui.js"></script>
+<script defer src="/watermark-check-ui.js"></script>
+<style>
+body.watermark-check{margin:0;padding:20px;background:#f2f6fb;color:#19324f;font:14px/1.6 "Microsoft YaHei",sans-serif}
+.watermark-check main{max-width:1100px;margin:auto}
+.watermark-check h1{margin:0 0 6px;font-size:23px}
+.watermark-check h2{margin:0;font-size:16px}
+.watermark-check .hint{margin:0;color:#526982;font-size:13px}
+.watermark-check .card{background:white;border:1px solid #d9e4f2;border-radius:12px;padding:16px;margin-top:14px}
+.watermark-check .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.watermark-check .section-head{justify-content:space-between;margin-bottom:10px}
+.watermark-check .path-row input{flex:1;min-width:0}
+.watermark-check #status,.watermark-check #summary{color:#526982;font-size:13px}
+.watermark-check #status:empty{display:none}
+.watermark-check progress{width:100%;height:9px;accent-color:#256ae7}
+.watermark-check #results article{border-top:1px solid #d9e4f2;padding:10px 0;overflow-wrap:anywhere}
+.watermark-check #results p{margin:4px 0;font-size:13px}
+.watermark-check .failed{color:#ae3f36}
+.watermark-check .flagged{color:#956428}
+.watermark-check .result-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.watermark-check dialog{width:min(760px,92vw);max-height:85vh;overflow:auto;border:1px solid #d9e4f2;border-radius:12px;color:#19324f;background:#fff;padding:18px}
+.watermark-check dialog::backdrop{background:#1b345e70}
+.watermark-check dialog video{display:block;width:100%;height:min(52vh,470px);background:#10192b;border-radius:9px;object-fit:contain}
+.watermark-check #previewTitle{overflow-wrap:anywhere;min-width:0}
+.watermark-check #previewStatus{margin:8px 0 0}
+.watermark-check #previewStatus:empty{display:none}
+.watermark-check .verdict{padding:9px 11px;border-radius:7px;background:#eff5ff}
+.watermark-check .batch-progress{display:grid;gap:6px}
+.watermark-check .batch-progress .section-head{margin:0}
+.watermark-check .batch-count{font-size:13px;font-weight:600;color:#245fae;font-variant-numeric:tabular-nums}
+.watermark-check .verdict{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.watermark-check .verdict strong:last-child,.watermark-check .metric-head span{color:#245fae;font-variant-numeric:tabular-nums}
+.watermark-check .advice{margin:10px 0;padding:10px 11px;border-left:3px solid #819fd4;background:#f6f9ff}
+.watermark-check .advice p{margin:3px 0 0}
+.watermark-check .metric-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.watermark-check .metric-head span{white-space:nowrap;font-size:13px}
+.watermark-check .file-facts{color:#526982;font-size:12px}
+.watermark-check .result-row .hint,.watermark-check .result-row .file-facts{overflow-wrap:anywhere}
+.watermark-check .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.watermark-check .metric{padding:8px 0;border-bottom:1px solid #e3ebf8;overflow-wrap:anywhere}
+.watermark-check .metric p{margin:4px 0}
+.watermark-check .metric meter{width:100%;height:8px}
+@media(max-width:650px){.watermark-check .metrics{grid-template-columns:1fr}.watermark-check .result-row{grid-template-columns:auto minmax(0,1fr)}.watermark-check .result-row .row{grid-column:2}}
+</style>
+</head>
+<body class="watermark-check">
+<main>
+ <h1>暗印检测</h1>
+ <p class="hint">抽样检查画面和音频的统计痕迹，并列出容器中的相关标签。</p>
+ <section class="card" aria-labelledby="selectedHeading">
+<div class="row section-head"><div class="row"><button type="button" class="primary" id="scan" disabled>开始检测</button><button type="button" id="pick">导入视频</button><button type="button" id="folder">导入文件夹</button></div><div class="row"><span id="summary" role="status"></span><button type="button" id="processReview" disabled>未通过 0 条 · 点击去处理</button></div></div><h2 id="selectedHeading">导入素材 <span id="selectionCount"></span></h2>
+   <div class="row path-row"><input id="path" type="text" aria-label="本地视频路径" placeholder="视频完整路径（可选）"><button type="button" id="addPath">添加路径</button></div>
+
+   <div id="status" role="status"></div>
+ </section>
+ <section class="card" aria-labelledby="resultsHeading">
+   <div class="row section-head"><h2 id="resultsHeading">检测列表</h2><div class="row"><button id="export" disabled>导出报告</button><button id="selectAll" disabled>全选</button><button id="removeSelected" disabled>移除所选</button><button id="clear" class="danger" disabled>全部移除</button><button id="undoClear" hidden>撤销移除</button></div></div>
+   <div id="results"><p class="hint">添加视频后，点击「开始检测」。</p></div>
+ </section>
+ <footer class="card batch-progress" aria-labelledby="batchHeading">
+   <div class="row section-head"><h2 id="batchHeading">检测进度</h2><span id="batchCount" class="batch-count">0 / 0 条</span></div>
+   <progress id="progress" max="1" value="0" aria-labelledby="batchHeading"></progress>
+   <p id="batchStatus" class="hint" role="status">等待开始检测</p>
+ </footer>
+</main>
+<dialog id="detailDialog"><div class="row section-head"><h2>检测详情</h2><form method="dialog"><button>关闭</button></form></div><div id="detailBody"></div></dialog>
+<dialog id="previewDialog"><div class="row section-head"><h2 id="previewTitle">视频预览</h2><div class="row"><button type="button" id="playOriginal">用系统播放器打开</button><form method="dialog"><button>关闭</button></form></div></div><video id="previewVideo" controls preload="auto" playsinline></video><p id="previewStatus" class="hint" role="status"></p></dialog>
+</body></html>

@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),{safeName}=require('./core.cjs'),{publish}=require('./publish.cjs'),{tracks,describe}=require('./audio-source.cjs'),{evidence,inspect}=require('./source-audit.cjs');
+async function finish(raw,{id,title,workId,directory,media={},jobs=[],signal,verifyDecode=false,update=()=>{}}={}){
+ const started=Date.now();if(signal?.aborted)throw Error('任务已取消');
+ update({message:'保存下载成品',percent:0});const info=raw.mediaInfo||describe(await tracks(raw.file,signal));if(!raw.audioVerified||!info.audioCodec)throw Error('下载文件音轨尚未确认');
+ const stat=fs.statSync(raw.file);if(!stat.isFile()||stat.size<=0||raw.bytes&&stat.size!==raw.bytes)throw Error('下载文件大小不一致，未标记完成');
+ let sha256=raw.sha256;if(!/^[a-f0-9]{64}$/i.test(sha256||'')){const hash=crypto.createHash('sha256');for await(const chunk of fs.createReadStream(raw.file)){if(signal?.aborted)throw Error('任务已取消');hash.update(chunk);}sha256=hash.digest('hex');}
+ let fullDecodeMs;const audit=verifyDecode?await (async()=>{update({message:'完整解码检查画面与声音，保留原编码',percent:5});const at=Date.now(),checked=await inspect(raw.file,{signal,media,sha256,jobs});fullDecodeMs=Date.now()-at;const current=fs.statSync(raw.file);if(current.size!==stat.size||current.mtimeMs!==stat.mtimeMs)throw Error('校验时下载文件发生变化，未保存成品');return checked;})():evidence(media,info,jobs.filter(j=>j.status==='done'&&j.sha256===sha256));
+ audit.integrity=verifyDecode?'full-decode-passed':'download-and-container-checked';audit.processing=raw.audioRepaired?'video-copy-audio-repair':'direct-download';audit.notice=verifyDecode?'已完成整片解码检查，按下载编码直接保存，未重新压缩或放大画面；无法恢复平台资源原有的模糊或马赛克，不证明与上传原片完全一致。':'已检查下载完整性及画面、音轨、时长信息；未进行整片解码校验。直接保留下载编码，必要时仅补齐同作品音轨，不证明上传原件或首发资格。';
+ if(signal?.aborted)throw Error('任务已取消');const extension=path.extname(raw.file).toLowerCase(),ext=['.mp4','.mov','.m4v','.mkv','.webm','.avi'].includes(extension)?extension:'.mp4';fs.mkdirSync(directory,{recursive:true});let file;const base=safeName(title)+'_'+safeName(workId||id),publishStarted=Date.now();
+ for(let n=0;;n++){file=path.join(directory,base+(n?'_'+n:'')+ext);try{publish(raw.file,file);break;}catch(e){if(e.code!=='EEXIST')throw e;}}
+ update({message:'下载已保存',percent:100});return{file,bytes:stat.size,sha256,audit,audioVerified:true,audioRepaired:!!raw.audioRepaired,videoPreservation:raw.videoPreservation||null,rawFile:null,rawSha256:raw.sha256,timings:{saveMs:Date.now()-publishStarted,totalMs:Date.now()-started,...(verifyDecode?{fullDecodeMs}:{})},pipeline:{version:10,selectionPolicy:media.platform==='kuaishou'?'kuaishou-public-best':media.strategy==='public-playback'?'douyin-public-best-available':'legacy-source',processing:media.platform==='kuaishou'?'快手公开资源 · 原编码直接保存':media.strategy==='public-playback'?'抖音公开资源 · 原编码直接保存':'旧版源线路 · 直接保存',transcoded:false,resourceClass:audit.resourceClass}};
+}
+module.exports={finish};

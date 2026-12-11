@@ -1,0 +1,32 @@
+ .compass-workspace {
+  max-width: 1550px;
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.compass-input, .compass-list { padding: 20px; min-width: 0; }
+.compass-input h1, .compass-list h2 { margin: 0; }
+.compass-links, .compass-toolbar, .compass-input .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.compass-links { margin: 14px 0 22px; }
+.compass-links a, .compass-item a { color: #245bcf; text-decoration: none; }
+.compass-links a { border: 1px solid var(--yidaobujian-line); border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+.compass-links a:hover, .compass-item a:hover { text-decoration: underline; }
+.compass-input textarea { width: 100%; min-height: 180px; margin: 7px 0 9px; }
+.compass-input .actions { justify-content: flex-end; margin-top: 12px; }
+.compass-input #category { display: block; width: 100%; margin-top: 6px; }
+.compass-category { display: inline-block; margin: 4px 0; padding: 1px 7px; border-radius: 6px; background: #edf3ff; color: #244e91; font-size: 11px; }
+.compass-list header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+#count, .compass-toolbar label { font-size: 12px; color: var(--yidaobujian-muted); }
+.compass-toolbar input[type=search] { flex: 1; min-width: 130px; }
+.compass-toolbar { margin-bottom: 13px; }
+.compass-toolbar button { flex-shrink: 0; font-size: 12px; }
+.compass-item { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--yidaobujian-line); }
+.compass-item > div { flex: 1; min-width: 0; }
+.compass-item strong, .compass-item small { display: block; overflow-wrap: anywhere; }
+.compass-item > a { flex-shrink: 0; font-size: 12px; }
+.compass-workspace #list .empty { padding: 24px 4px; }
+.compass-input #notice:empty { display: none; }
+@media (max-width: 900px) { .compass-workspace { grid-template-columns: 1fr; padding: 16px; } }

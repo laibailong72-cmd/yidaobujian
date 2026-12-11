@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素材预审 · yidaobujian</title>
+<link rel="stylesheet" href="/theme.css">
+<script defer src="/ui.js"></script>
+<script defer src="/review-ui.js"></script>
+<style>
+.review{max-width:1420px;margin:auto;padding:24px;color:#172d48}
+.review h1,.review h2,.review h3,.review p{margin:0}
+.review h1{font-size:27px;line-height:1.3}
+.review h2{font-size:17px}
+.review h3{font-size:15px}
+.review .intro{margin:6px 0 20px;color:#566a84}
+.review-grid{display:grid;grid-template-columns:minmax(225px,285px) minmax(0,1fr);gap:16px;align-items:start}
+.review-panel{min-width:0;padding:17px;background:#fff;border:1px solid #dce5f0;border-radius:14px}
+.review-main{display:grid;gap:14px;min-width:0}
+.review-head,.review-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-head{justify-content:space-between;margin-bottom:12px}
+.review-actions{margin-top:12px}
+.review button{padding:6px 12px;border:1px solid #d3e0ef;background:#f8fafd;color:#244669}
+.review button.primary{background:#2864e8;color:white;border-color:#2864e8}
+.review button:disabled{opacity:.54;cursor:default}
+.review button:focus-visible,.review input:focus-visible,.review textarea:focus-visible{outline:2px solid #2864e8;outline-offset:2px}
+.review-label{display:block;margin:10px 0 4px;font-weight:600}
+.review input[type=text],.review textarea{width:100%;padding:9px 10px;color:#172d48;border:1px solid #cedbec;background:#fff;border-radius:8px}
+.review textarea{min-height:62px;resize:vertical}
+.review textarea#copy{min-height:112px}
+.review .hint{font-size:12px;color:#566a84}
+.review-file{overflow-wrap:anywhere}
+.review-list{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto}
+.review-list li{margin:5px 0}
+.review-list button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.review-list button[aria-pressed=true]{background:#e9f2ff;border-color:#8ab6ff}
+.review-list .filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.review-state{flex-shrink:0;font-size:12px;color:#526b89}
+.review-status{min-height:22px;margin-top:8px!important;color:#566a84}
+.review-block{padding-top:13px;margin-top:13px;border-top:1px solid #e3ebf3}
+.review-result ul{margin:6px 0 0;padding-left:20px}
+.review-result li{padding:2px 0}
+.review-finding{background:#f8fafd;border:1px solid #e0e9f4;border-radius:9px;padding:10px 12px;margin-top:8px;overflow-wrap:anywhere}
+.review-finding .evidence{margin:4px 0;color:#263f60}
+.review-badge{display:inline-block;padding:1px 8px;border-radius:20px;background:#e8f0fd;color:#244f89;font-size:12px}
+.review-badge.issue{background:#fff1df;color:#87501a}
+.review-badge.ok{background:#e3f4ed;color:#22634c}
+.review details{margin-top:11px}
+.review summary{cursor:pointer;color:#315878}
+.review video{display:block;width:100%;max-height:280px;margin-top:8px;border-radius:8px;background:#142238}
+.review video[hidden],.review [hidden]{display:none!important}
+.review a{color:#235bbf}
+@media(max-width:720px){.review{padding:13px}.review-grid{grid-template-columns:minmax(0,1fr)}.review-list{max-height:185px}}
+</style>
+</head>
+<body class="yidaobujian-review">
+<main class="review">
+  <h1>素材预审</h1>
+  <p class="intro">上传前检查视频规格和宣传文字。导入字幕后，可以从命中时间跳到对应画面。</p>
+  <div class="review-grid">
+    <section class="review-panel" aria-labelledby="materials">
+      <div class="review-head"><h2 id="materials">待检素材</h2><span class="review-badge" id="count">0 条视频</span></div>
+      <div class="review-actions"><button type="button" class="primary" id="pick">选择视频</button><button type="button" id="folder">选择目录</button></div>
+      <p class="hint">每批最多 30 条。支持直接检查文案。</p>
+      <ul class="review-list" id="items"></ul>
+      <div class="review-actions"><button type="button" id="remove" disabled>移除当前视频</button></div>
+    </section>
+    <div class="review-main">
+      <section class="review-panel" aria-labelledby="inputs">
+        <div class="review-head"><h2 id="inputs">文案与审核意见</h2></div>
+        <p class="hint review-file" id="currentFile"></p>
+        <label class="review-label" for="title">视频标题</label>
+        <input type="text" id="title" maxlength="1000" placeholder="输入投放标题">
+        <label class="review-label" for="copy">宣传文案、口播稿或字幕</label>
+        <textarea id="copy" maxlength="100000" placeholder="粘贴文字，或导入 SRT、VTT、TXT 文件"></textarea>
+        <div class="review-actions"><button type="button" id="importCopy">导入字幕或文案</button></div>
+        <label class="review-label" for="rejection">千川审核意见（可选）</label>
+        <textarea id="rejection" maxlength="10000" placeholder="粘贴平台拒审原因，查看对应整改方向"></textarea>
+        <div class="review-actions"><button type="button" class="primary" id="check">检查当前项</button><button type="button" id="batch" disabled>批量预审</button></div>
+        <p id="status" class="review-status" role="status"></p>
+      </section>
+      <section class="review-panel review-result" aria-labelledby="results">
+        <div class="review-head"><h2 id="results">检查结果</h2><button type="button" id="save" disabled>导出检查报告</button></div>
+        <p id="empty" class="hint">选择视频或输入文字后开始检查。</p>
+        <details id="preview" hidden>
+          <summary>预览当前视频</summary>
+          <video id="player" preload="metadata" controls hidden></video>
+          <p class="hint" id="previewNote"></p>
+        </details>
+        <div id="report"></div>
+        <div class="review-block hint">
+          <p>规格沿用 yidaobujian 的千川上传预检。烧录字幕、口播、画面和资质需人工复核。审核以平台结果为准。</p>
+          <a href="https://school.jinritemai.com/doudian/web/articlev0/aJqVBbdvKUrd" target="_blank" rel="noopener noreferrer">查看千川平台规则</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

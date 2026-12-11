@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>yidaobujian · 视频去重</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/convert-editor.css">
+<script defer src="/ui.js"></script>
+<script defer src="/convert-ui.js"></script>
+</head>
+<body class="yidaobujian-page-convert convert-editor">
+<header><h1>视频去重</h1><div class="actions"><button id="history">成品与记录</button><button id="clearRecords" disabled>清理处理记录</button><button id="help">使用说明</button></div></header>
+<main>
+<section class="convert-card">
+  <div class="heading"><h2>处理设置</h2><button id="advanced">更多设置</button></div>
+  <div class="segments modes" aria-label="处理模式">
+    <button data-mode="variant">裂变去重</button><button data-mode="creative">二创变体</button><button data-mode="watermark">暗水印处理</button><button data-mode="remux">指纹修改</button><button data-mode="resize">仅调整比例</button>
+  </div>
+  <p id="modeHint" class="hint"></p>
+  <div class="fields">
+    <label id="methodField">参数方式<select id="method"><option value="auto">程序随机</option><option value="manual">手动设置区间</option></select></label>
+    <label id="presetField" hidden>处理档位<select id="preset"><option value="fast">高速</option><option value="balanced" selected>均衡</option><option value="quality">增强</option></select></label>
+    <label id="copiesField">每条生成份数<input id="copies" type="number" min="1" max="50" value="3"></label>
+    <label id="strengthField">处理强度<select id="strength"><option value="1">低</option><option value="2" selected>中</option><option value="3">高</option></select></label>
+    <label id="tendencyField">处理倾向<select id="tendency"><option value="quality">画质优先</option><option value="difference">差异优先</option></select></label>
+  </div>
+  <label id="toneField" class="checkbox" hidden><input id="reduceTone" type="checkbox" checked> 检出高频窄带峰时衰减对应频段</label>
+  <button id="manual" hidden>调整手动参数区间</button>
+  <div id="creativeFields" class="fields" hidden>
+    <label>裁剪开头（秒）<input id="trimStart" type="number" min="0" max="10" step=".5" value="0"></label>
+    <label>裁剪结尾（秒）<input id="trimEnd" type="number" min="0" max="10" step=".5" value="0"></label>
+    <label>叙事节奏<select id="speed"><option value=".95">舒缓 0.95×</option><option value="1" selected>保持原速</option><option value="1.05">紧凑 1.05×</option></select></label>
+    <label>视觉风格<select id="style"><option value="natural">自然</option><option value="warm">暖色</option><option value="clear">清透</option></select></label>
+    <label>淡入淡出（秒）<input id="fade" type="number" min="0" max="2" step=".1" value="0"></label>
+  </div>
+  <button id="creativeOptions" hidden>创意设置 · 钩子与字幕</button>
+  <div id="framing" class="framing">
+    <h3>输出画面</h3>
+    <div class="subhead">视频比例 <span id="frameSize"></span></div>
+    <div class="segments aspects" aria-label="视频比例">
+      <button data-aspect="source"><strong>原比例</strong><small>跟随素材</small></button>
+      <button data-aspect="portrait"><strong>9:16</strong><small>竖屏</small></button>
+      <button data-aspect="landscape"><strong>16:9</strong><small>横屏</small></button>
+      <button data-aspect="square"><strong>1:1</strong><small>方形</small></button>
+      <button data-aspect="standard"><strong>4:3</strong><small>横屏</small></button>
+      <button data-aspect="portrait34"><strong>3:4</strong><small>竖屏</small></button>
+    </div>
+    <div class="subhead">画面适配</div>
+    <div class="segments fitting" aria-label="画面适配">
+      <button data-fit="blur"><strong>完整保留画面</strong><small>空白区域用模糊背景填充</small></button>
+      <button data-fit="cover"><strong>居中铺满裁切</strong><small>裁去边缘，填满目标画幅</small></button>
+    </div>
+  </div>
+</section>
+<section class="convert-card sources">
+  <div class="heading"><h2>视频列表 <span id="fileCount">0 个</span></h2><div class="actions">
+    <button id="pickVideo">＋ 添加视频</button><button id="pickFolder">选择文件夹</button><button id="clearFiles">全部移除</button><button type="button" id="undoClearFiles" hidden>撤销移除</button><button id="browserPick" hidden>从浏览器选择视频</button>
+  </div></div>
+  <div class="classification" aria-label="素材分类">
+    <div class="class-detail"><strong>素材分类</strong><button type="button" id="addGroup">新增分类</button></div>
+    <div id="classList" class="class-list" role="group" aria-label="切换素材分类"></div>
+    <div class="class-detail"><span id="groupCaption"></span><details class="source-more"><summary>更多操作</summary><div class="actions"><button id="renameGroup" title="只修改分类名称，不修改视频文件名">重命名分类</button><button id="deleteGroup" aria-label="移除当前空分类">移除空分类</button><button id="pastePaths" title="按已复制的视频或文件夹路径导入">按路径导入视频</button></div></details></div>
+  </div>
+  <div class="selection-toolbar"><span id="selectedFilesCount">已选 0 条</span><div class="actions"><button id="removeSelectedFiles" disabled>移除所选</button><button id="removeCompletedFiles" disabled>移除已完成</button></div></div>
+  <div id="dropZone" class="table-wrap">
+    <table><thead><tr><th class="selection-cell"><input id="selectFiles" type="checkbox" aria-label="全选当前分类视频"></th><th>视频文件</th><th>时长</th><th>输出</th><th>状态</th><th>操作</th></tr></thead><tbody id="files"></tbody></table>
+    <div id="empty" class="empty"><span id="emptyMessage">拖入视频，或点击「添加视频」。</span><small>MP4、MOV、M4V、MKV、AVI、WebM</small></div>
+  </div>
+  <div class="batch-scope"><label>生成范围<select id="batchScope"><option value="current">当前分类</option><option value="all">全部有素材的分类</option></select></label><span id="summary" class="scope-note"></span></div>
+</section>
+<section class="convert-card output-bar">
+  <label>输出目录<input id="output" aria-label="输出目录" readonly placeholder="请选择保存目录"></label><button id="pickOutput">选择目录</button><button id="openOutput">打开结果</button>
+</section>
+<footer class="convert-card task-bar">
+  <div><div id="status">准备开始</div><progress id="total" value="0" max="100"></progress><div id="message" role="status"></div></div>
+  <div class="actions"><button id="stop" class="danger" disabled>取消任务</button><button id="start" class="primary" disabled>开始生成</button></div>
+</footer>
+</main>
+<dialog id="paste"><form method="dialog"><h2 id="pasteTitle">粘贴素材路径</h2><textarea id="paths" rows="6" placeholder="每行一个视频或文件夹完整路径"></textarea><div class="actions"><button type="button" class="primary" id="importPaths">导入</button><button>取消</button></div></form></dialog>
+<dialog id="groupDialog"><form method="dialog"><h2 id="groupDialogTitle">分类名称</h2><label>分类名称<input id="groupName" required maxlength="50" autocomplete="off"></label><p id="groupError" role="alert"></p><div class="actions"><button type="submit" id="saveGroup" class="primary">保存</button><button type="button" id="closeGroup">取消</button></div></form></dialog>
+<dialog id="clearGroup"><form method="dialog"><h2>清空当前分类</h2><p id="clearGroupNote"></p><div class="actions"><button type="button" id="confirmClearGroup">清空素材列表</button><button>取消</button></div></form></dialog>
+<dialog id="options"><form method="dialog"><div class="heading"><h2>更多设置</h2><button aria-label="关闭">关闭</button></div>
+  <div class="fields">
+    <label>编码方式<select id="encoder"><option value="auto">自动选择</option><option value="cpu">仅 CPU</option></select></label>
+    <label>并发数量<select id="concurrency"><option value="auto">自动</option><option value="1">1 条</option><option value="2">2 条</option></select></label>
+    <label>输出格式<select id="format"><option value="mp4">MP4</option><option value="mov">MOV</option></select></label>
+    <label class="checkbox"><input id="skipIdentical" type="checkbox" checked> 跳过同分类完全相同的文件</label>
+  </div>
+</form></dialog>
+<dialog id="ranges"><form method="dialog"><div class="heading"><h2>调整手动参数区间</h2><button aria-label="关闭">关闭</button></div>
+<p class="hint">亮度和饱和度在正负范围内变化，裁剪从 0 到所填值。</p>
+<div class="fields"><label>亮度幅度 %<input id="brightness" type="number" min="0" max="12" value="2"></label><label>饱和度幅度 %<input id="saturation" type="number" min="0" max="30" value="8"></label><label>单边裁剪上限 %<input id="crop" type="number" min="0" max="8" value="1"></label></div>
+</form></dialog>
+<dialog id="creativeSettings"><form method="dialog"><div class="heading"><h2>二创设置</h2><button>完成</button></div>
+<label class="checkbox"><input id="useHook" type="checkbox"> 使用开头钩子</label>
+<div class="actions"><input id="hookFolder" aria-label="钩子文件夹" readonly placeholder="选择钩子视频文件夹"><button type="button" id="chooseHook">选择文件夹</button></div>
+<p class="hint">按文件顺序轮换钩子，每条最多取前 3 秒。</p>
+<label class="checkbox"><input id="useCaption" type="checkbox"> 叠加卖点字幕</label>
+<label>每行一条，最多 50 行，每行 30 字<textarea id="captionLines" rows="4" placeholder="输入字幕"></textarea></label>
+</form></dialog>
+<dialog id="helpDialog"><form method="dialog"><div class="heading"><h2>视频去重使用说明</h2><button aria-label="关闭">关闭</button></div><ol><li>添加视频，选择处理模式和输出画幅。</li><li>设置每条生成份数和输出目录，然后开始生成。</li><li>在处理记录中查看进度、预览成品和打开目录。</li></ol><p class="hint">完全相同的文件按文件内容识别。暗水印处理采用重新编码，暗印是否仍存在取决于素材。</p></form></dialog>
+<dialog id="historyDialog"><form method="dialog"><div class="heading"><h2>处理记录</h2><div class="actions"><button type="button" id="clear">清理全部已结束记录</button><button>关闭</button></div></div></form><div class="selection-toolbar"><label>显示范围 <select id="historyFilter"><option value="batch">最近批次</option><option value="all">全部记录</option><option value="failed">失败和取消</option></select></label><div class="actions"><button type="button" id="historySelectAll">全选</button><button type="button" id="historyRemoveSelected" disabled>删除所选记录</button></div></div><p id="historySelection" class="hint"></p><div id="historyMessage" role="status"></div><div id="jobs"></div></dialog>
+<dialog id="cleanupDialog"><h2>清理处理记录</h2><p id="cleanupNote"></p><p id="cleanupError" role="alert" style="color:#b42318;white-space:pre-line"></p><p class="hint">原视频和成品文件均保留，正在处理的任务不会移除。</p><div class="actions"><button type="button" id="confirmCleanup" class="danger">确认清理</button><button type="button" id="cancelCleanup">取消</button></div></dialog>
+<dialog id="preview"><form method="dialog"><div class="heading"><h2 id="previewName">视频预览</h2><button>关闭</button></div></form><p id="previewSource" class="preview-source"></p><video id="player" controls></video></dialog>
+</body>
+</html>

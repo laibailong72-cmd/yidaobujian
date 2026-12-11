@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>yidaobujian · 罗盘选品</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/compass.css">
+  <script defer src="/ui.js"></script><script defer src="/compass-ui.js"></script>
+</head>
+<body class="yidaobujian-page-compass">
+  <main class="compass-workspace">
+    <section class="card compass-input">
+      <h1>罗盘选品</h1>
+      <div class="compass-links">
+        <a href="https://compass.jinritemai.com/shop/chance/rank-product" target="_blank" rel="noopener noreferrer">打开商品榜单 ↗</a>
+        <a href="https://compass.jinritemai.com/shop/chance/rank-video" target="_blank" rel="noopener noreferrer">打开内容榜单 ↗</a>
+      </div>
+      <label for="paste" class="field">抖音作品链接</label>
+      <textarea id="paste" placeholder="粘贴罗盘扩展复制的链接或选品清单"></textarea>
+      <label for="category" class="field">保存类目（可选）</label>
+      <input type="text" id="category" maxlength="80" placeholder="例如 智能家居 / 居家日用">
+      <div class="actions">
+        <button type="button" id="clipboard">从剪贴板粘贴</button>
+        <button type="button" id="add" class="primary">加入选品清单</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </section>
+    <section class="card compass-list">
+      <header><h2>选品清单</h2><span id="count"></span></header>
+      <div class="compass-toolbar">
+        <label><input id="all" type="checkbox"> 全选当前结果</label>
+        <select id="filterCategory" aria-label="筛选类目"><option value="">全部类目</option></select>
+        <input type="search" id="search" placeholder="搜索标题或链接" aria-label="搜索清单">
+        <button type="button" id="copy" disabled>复制所选链接</button>
+        <button type="button" id="stage" disabled>带入溯源</button>
+        <button type="button" id="remove" class="danger" disabled>移除所选</button>
+      </div>
+      <div id="list" aria-label="已保存作品"></div>
+    </section>
+  </main>
+</body>
+</html>

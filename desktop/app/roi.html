@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保本 ROI · yidaobujian</title>
+<link rel="stylesheet" href="/theme.css">
+<script defer src="/ui.js"></script>
+<style>
+.roi { margin:0; background:#f2f6fb; color:#182e4a; font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif; }
+.roi * { box-sizing:border-box; }
+.roi main { max-width:1260px; display:block; margin:auto; padding:clamp(16px,3vw,36px); }
+.roi h1,.roi h2,.roi h3,.roi p { margin:0; }
+.roi h1 { font-size:30px; letter-spacing:-.025em; }
+.roi h2 { font-size:18px; }
+.roi h3 { font-size:14px; margin-bottom:12px; }
+.roi .page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.roi .muted { color:#516781; }
+.roi .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:20px; align-items:start; }
+.roi .panel { min-width:0; border:1px solid #d8e4f2; border-radius:16px; background:#fff; padding:clamp(14px,2.2vw,24px); }
+.roi .panel > h2 { margin-bottom:14px; }
+.roi .group { padding:15px 0; border-top:1px solid #e1e9f3; }
+.roi .fields,.roi .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.roi label { display:block; min-width:0; font-weight:600; }
+.roi input,.roi select { display:block; width:100%; min-width:0; margin-top:5px; border:1px solid #c8d7ea; border-radius:8px; padding:9px 10px; color:#172e4c; background:#fff; font:inherit; }
+.roi .group .muted { margin-top:8px; font-size:12px; }
+.roi button { background:#fff; color:#224b82; border:1px solid #c8d7ea; white-space:nowrap; }
+.roi .primary-result { padding:18px; margin-bottom:12px; border-radius:12px; background:#172f52; color:#e4efff; }
+.roi #breakEven { display:block; font-size:38px; color:white; font-weight:700; overflow-wrap:anywhere; }
+.roi .metric { background:#f4f8fd; border-radius:10px; padding:11px 12px; color:#465e7c; }
+.roi .metric strong { display:block; font-variant-numeric:tabular-nums; color:#17375f; font-size:20px; overflow-wrap:anywhere; }
+.roi .metric strong[data-loss="true"] { color:#a72a34; }
+.roi details { margin-top:16px; border-top:1px solid #e1e9f3; padding-top:12px; }
+.roi summary { cursor:pointer; font-weight:600; }
+.roi details p { margin-top:8px; }
+.roi [hidden] { display:none!important; }
+@media(max-width:790px){.roi .layout{grid-template-columns:1fr}}
+@media(max-width:430px){.roi .fields{grid-template-columns:1fr}.roi h1{font-size:24px}}
+</style>
+</head>
+<body class="roi">
+<main>
+  <div class="page-heading">
+    <div><h1>保本 ROI 计算器</h1><p class="muted">按售价、退货和订单成本测算投放盈亏。</p></div>
+    <button type="button" id="reset">恢复默认</button>
+  </div>
+  <div class="layout">
+    <section class="panel" aria-labelledby="inputs">
+      <h2 id="inputs">订单与成本</h2>
+      <form id="form">
+        <div class="group">
+          <h3>销售与投放</h3>
+          <div class="fields">
+            <label>成交单价（元）<input id="price" type="number" min="0" step="any" value="99" required></label>
+            <label>支付订单数<input id="orders" type="number" min="0" step="any" value="100" required></label>
+            <label>预计退货率（%）<input id="refund" type="number" min="0" max="100" step="any" value="10" required></label>
+            <label>广告花费（元）<input id="ad" type="number" min="0" step="any" value="2000"></label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>商品与履约</h3>
+          <div class="fields">
+            <label>单件商品成本（元）<input id="cost" type="number" min="0" step="any" value="35" required></label>
+            <label>每单发货运费（元）<input id="shipping" type="number" min="0" step="any" value="6"></label>
+            <label>每单运费险（元）<input id="insurance" type="number" min="0" step="any" value="0"></label>
+            <label>每笔退货额外损耗（元）<input id="returnLoss" type="number" min="0" step="any" value="0"></label>
+            <label>平台费率（%）<input id="fee" type="number" min="0" max="100" step="any" value="5"></label>
+            <label>本批其他成本（元）<input id="fixed" type="number" min="0" step="any" value="0"></label>
+          </div>
+        </div>
+        <div class="group">
+          <label>退货商品成本
+            <select id="recovery"><option value="resell">可再次销售，收回商品成本</option><option value="loss">无法再次销售，计入全部商品成本</option></select>
+          </label>
+          <p class="muted">运费和运费险按全部支付订单估算。额外退货损耗可填退回运费、包装等。</p>
+        </div>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="results">
+      <h2 id="results">投放测算</h2>
+      <p id="notice" class="muted" role="status" hidden></p>
+      <div id="result">
+        <div class="primary-result">
+          <span>保本投产比 · 支付 GMV 口径</span>
+          <output id="breakEven">—</output>
+          <p id="breakHint"></p>
+        </div>
+        <div class="metrics">
+          <div class="metric">广告后利润<strong id="profit">—</strong></div>
+          <div class="metric">支付投产比<strong id="roas">—</strong></div>
+          <div class="metric">保本广告费上限<strong id="maxAd">—</strong></div>
+          <div class="metric">单笔支付订单可承担广告费<strong id="maxPerOrder">—</strong></div>
+          <div class="metric">支付 GMV<strong id="paid">—</strong></div>
+          <div class="metric">退款后收入<strong id="revenue">—</strong></div>
+          <div class="metric">广告前贡献利润<strong id="contribution">—</strong></div>
+          <div class="metric">非广告成本<strong id="nonAdCost">—</strong></div>
+        </div>
+      </div>
+      <details class="muted">
+        <summary>查看计算口径</summary>
+        <p>支付投产比 = 支付 GMV ÷ 广告费。保本投产比 = 支付 GMV ÷ 广告前贡献利润。</p>
+        <p>平台费按退款后收入估算。非广告成本包含商品、运费、运费险、退货损耗、平台费及其他成本。</p>
+      </details>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const form = get('form');
+const inputs = [...form.querySelectorAll('input, select')];
+const currency = new Intl.NumberFormat('zh-CN', { style:'currency', currency:'CNY' });
+const multiple = new Intl.NumberFormat('zh-CN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const money = value => currency.format(Math.abs(value) < 0.005 ? 0 : value);
+
+function calculate(v) {
+  const paid = v.price * v.orders;
+  const returned = v.orders * v.refund / 100;
+  const kept = v.orders - returned;
+  const revenue = kept * v.price;
+  const productCost = (v.recovery === 'loss' ? v.orders : kept) * v.cost;
+  const nonAdCost = productCost + v.orders * (v.shipping + v.insurance)
+    + returned * v.returnLoss + revenue * v.fee / 100 + v.fixed;
+  const contribution = revenue - nonAdCost;
+  const maxAd = Math.max(0, contribution);
+  return {
+    paid, revenue, nonAdCost, contribution, maxAd,
+    profit: contribution - v.ad,
+    maxPerOrder: v.orders > 0 ? maxAd / v.orders : null,
+    roas: v.ad > 0 ? paid / v.ad : null,
+    breakEven: contribution > 0 && paid > 0 ? paid / contribution : null,
+  };
+}
+
+function readValues() {
+  const invalid = inputs.find(field => !field.validity.valid);
+  if (invalid) throw Error('请检查「' + invalid.labels[0].textContent.trim() + '」的取值。');
+  return Object.fromEntries(inputs.map(field => [field.id, field.tagName === 'SELECT' ? field.value : Number(field.value)]));
+}
+
+function render() {
+  try {
+    const values = readValues();
+    const r = calculate(values);
+    for (const [id, value] of Object.entries(r)) {
+      const element = get(id);
+      const isRatio = id === 'roas' || id === 'breakEven';
+      element.textContent = value === null ? '—' : isRatio ? multiple.format(value) + '×' : money(value);
+      element.dataset.loss = String(value < 0);
+    }
+    get('breakHint').textContent = r.breakEven === null
+      ? (values.orders === 0 ? '填写支付订单数后计算保本投产比。' : '广告前贡献利润为零或负，当前成本下没有可用的保本投产比。')
+      : '按当前售价、退货率和成本估算。';
+    get('notice').hidden = true;
+    get('result').hidden = false;
+    try { sessionStorage.setItem('yidaobujian-roi', JSON.stringify(values)); } catch {}
+  } catch (error) {
+    get('notice').textContent = error.message;
+    get('notice').hidden = false;
+    get('result').hidden = true;
+  }
+}
+
+try {
+  const saved = JSON.parse(sessionStorage.getItem('yidaobujian-roi'));
+  for (const field of inputs) {
+    const value = saved?.[field.id];
+    if (Number.isFinite(value) || field.id === 'recovery' && ['resell','loss'].includes(value)) field.value = value;
+  }
+} catch {}
+form.addEventListener('input', render);
+form.addEventListener('submit', event => { event.preventDefault(); render(); });
+get('reset').onclick = () => { form.reset(); render(); };
+render();
+</script>
+</body>
+</html>

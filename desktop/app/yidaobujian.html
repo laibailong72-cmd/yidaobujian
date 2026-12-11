@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>yidaobujian · 视频工作台</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-size='46' text-anchor='middle' fill='white' font-family='Arial'%3Ew%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/theme.css"><script defer src="/ui.js"></script></head><body class="yidaobujian-shell"><aside class="sidebar"><div class="brand"><span class="logo">w</span><strong>yidaobujian</strong></div><div class="sub">本地素材与制作工作台 · <span id="buildLabel">界面新版</span></div><nav aria-label="工作区">
+  <div class="nav-group">总览</div>
+  <button type="button" data-page="home" title="工作台" aria-label="工作台"><span class="tool-icon" aria-hidden="true"></span><b>工作台</b></button>
+  <div class="nav-group">千川上传</div>
+  <button type="button" data-page="qianchuan" title="千川上传" aria-label="千川上传"><span class="tool-icon" aria-hidden="true"></span><b>千川上传</b></button>
+  <div class="nav-group">素材获取</div>
+  <button type="button" data-page="compass" title="罗盘选品" aria-label="罗盘选品"><span class="tool-icon" aria-hidden="true"></span><b>罗盘选品</b></button>
+  <button type="button" data-page="download" title="无水印下载" aria-label="无水印下载"><span class="tool-icon" aria-hidden="true"></span><b>无水印下载</b></button>
+  <button type="button" data-page="source" title="溯源下载" aria-label="溯源下载"><span class="tool-icon" aria-hidden="true"></span><b>溯源下载</b></button>
+  <div class="nav-group">视频制作</div>
+  <button type="button" data-page="golden" title="黄金3秒" aria-label="黄金3秒"><span class="tool-icon" aria-hidden="true"></span><b>黄金3秒</b></button>
+  <button type="button" data-page="convert" title="视频去重" aria-label="视频去重"><span class="tool-icon" aria-hidden="true"></span><b>视频去重</b></button>
+  <button type="button" data-page="watermark" title="暗印检测" aria-label="暗印检测"><span class="tool-icon" aria-hidden="true"></span><b>暗印检测</b></button>
+  <button type="button" data-page="automation" title="自动化混剪" aria-label="自动化混剪"><span class="tool-icon" aria-hidden="true"></span><b>自动化混剪</b></button>
+  <div class="nav-group">数据分析</div>
+  <button type="button" data-page="roi" title="ROI 计算器" aria-label="ROI 计算器"><span class="tool-icon" aria-hidden="true"></span><b>ROI 计算器</b></button>
+  <div class="nav-group">账户与设置</div>
+  <button type="button" data-page="account" title="个人中心" aria-label="个人中心"><span class="tool-icon" aria-hidden="true"></span><b>个人中心</b></button>
+</nav><footer>
+  <button type="button" id="accountQuick" data-page="account">
+    <b id="quickName">个人中心</b><span id="quickMember">正在读取授权…</span>
+  </button>
+</footer></aside><main class="workspace"><header class="topbar">
+  <button type="button" id="collapse" aria-label="折叠侧栏" title="折叠侧栏">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/></svg>
+  </button>
+  <b id="pageTitle">工作台</b>
+  <span id="externalNotice" role="status" hidden style="max-width:460px;font-size:12px;overflow-wrap:anywhere"></span>
+  <span class="connection" id="connection" role="status">正在连接…</span>
+  <button type="button" id="homeButton">返回工作台</button>
+</header><div class="content" id="content"><section id="home">
+  <div class="stats" aria-label="任务与存储概况"><div class="stat"><span>正在处理</span><strong id="active">—</strong></div><div class="stat"><span>等待处理</span><strong id="waiting">—</strong></div><div class="stat attention"><span>需处理记录</span><strong id="attention">—</strong></div><div class="stat"><span>累计完成记录</span><strong id="done">—</strong></div><div class="stat"><span>D 盘可用空间</span><strong id="disk">—</strong></div></div>
+  <div class="home-panels">
+    <section class="card shortcuts" aria-labelledby="shortcutsTitle">
+      <div class="section-head">
+        <h2 id="shortcutsTitle">快捷入口</h2>
+        <input class="tool-search" id="toolSearch" type="search" placeholder="搜索功能" aria-label="搜索功能">
+      </div>
+      <div class="tools" id="toolGrid">
+        <h3 class="tool-category">千川上传</h3>
+        <button class="tool" type="button" data-page="qianchuan" data-search="投放管理 千川上传 视频库 成片"><span class="tool-icon" aria-hidden="true"></span><b>千川上传</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <h3 class="tool-category">素材获取</h3>
+        <button class="tool" type="button" data-page="compass" data-search="罗盘选品 商品榜单 内容榜单 视频链接 收藏"><span class="tool-icon" aria-hidden="true"></span><b>罗盘选品</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <button class="tool" type="button" data-page="download" data-search="无水印下载 普通视频提取 抖音 分享链接 短链"><span class="tool-icon" aria-hidden="true"></span><b>无水印下载</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <button class="tool" type="button" data-page="source" data-search="溯源下载 源资源 原编码 分享链接"><span class="tool-icon" aria-hidden="true"></span><b>溯源下载</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <h3 class="tool-category">视频制作</h3>
+        <button class="tool" type="button" data-page="golden" data-search="黄金3秒 片头 固定开头 商品展示 配乐"><span class="tool-icon" aria-hidden="true"></span><b>黄金3秒</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <button class="tool" type="button" data-page="convert" data-search="视频去重 变体 转码 格式转换 画幅 暗水印"><span class="tool-icon" aria-hidden="true"></span><b>视频去重</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <button class="tool" type="button" data-page="watermark" data-search="暗印检测 画面 声音 来源标记"><span class="tool-icon" aria-hidden="true"></span><b>暗印检测</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <button class="tool" type="button" data-page="automation" data-search="自动化混剪 混剪 切片 拼接 字幕 音频 成片"><span class="tool-icon" aria-hidden="true"></span><b>自动化混剪</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+        <h3 class="tool-category">数据分析</h3>
+        <button class="tool" type="button" data-page="roi" data-search="ROI 计算器 成本 利润 保本 投产比"><span class="tool-icon" aria-hidden="true"></span><b>ROI 计算器</b><span class="tool-chevron" aria-hidden="true">›</span></button>
+      </div>
+      <p id="toolEmpty" class="home-empty" hidden>没有匹配的功能。</p>
+    </section>
+    <section class="card activity" aria-labelledby="activityTitle">
+      <div class="section-head"><h2 id="activityTitle">当前任务</h2><small id="updatedAt">正在同步状态</small></div>
+      <div id="activity" aria-live="polite"><p class="empty">正在读取任务…</p></div>
+    </section>
+  </div>
+</section></div></main>
+<script>
+async function timedFetch(url,options={},ms=45000){const controller=new AbortController();let expired=false;const timer=setTimeout(()=>{expired=true;controller.abort();},ms);try{return await fetch(url,{...options,signal:controller.signal});}catch(e){if(expired){const timeout=new Error('请求超时，请稍后重试');timeout.name='TimeoutError';throw timeout;}throw e;}finally{clearTimeout(timer);}}
+
+const token=location.hash.slice(1)||sessionStorage.getItem('tool-token');if(token)sessionStorage.setItem('tool-token',token);history.replaceState(null,'','/');
+const names={compass:'罗盘选品',account:'个人中心',roi:'ROI 计算器',home:'工作台',download:'无水印下载',source:'溯源下载',golden:'黄金3秒',convert:'视频去重',watermark:'暗印检测',automation:'自动化混剪',qianchuan:'千川上传'},pages={};let current='home';function show(page){if(page==='compass'){void openCompass();return;}if(page==='mix')page='automation';if(!names[page])return;current=page;sessionStorage.setItem("yidaobujian-page",page);document.querySelectorAll('nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false')});document.getElementById('pageTitle').textContent=names[page];document.getElementById('homeButton').hidden=page==='home';document.title='yidaobujian · '+names[page];document.getElementById('home').hidden=page!=='home';if(page!=='home'&&!pages[page]){const f=document.createElement('iframe');f.title=names[page];f.addEventListener('load',()=>{try{const d=f.contentDocument;d.body.classList.add('yidaobujian-page-'+page);const theme=d.createElement("link");theme.rel="stylesheet";theme.href="/theme.css";if(!d.querySelector('link[href="/theme.css"]'))d.head.append(theme);}catch{}});f.src=(page==='compass'?'/compass':page==='account'?'/account':page==='roi'?'/roi':page==='qianchuan'?'/qianchuan':page==='download'?'/download':page==='source'?'/source':page==='watermark'?'/watermark-check':page==='convert'?'/convert':page==='automation'?'/automation':'/studio?mode='+page)+'#'+token;document.getElementById('content').append(f);pages[page]=f;}Object.entries(pages).forEach(([p,f])=>f.classList.toggle('active',p===page));}
+let compassOpening=false;
+async function openCompass(){
+ if(compassOpening)return;
+ compassOpening=true;
+ const note=document.getElementById('externalNotice');
+ const buttons=[...document.querySelectorAll('[data-page="compass"]')];
+ buttons.forEach(button=>button.disabled=true);
+ note.hidden=false;note.textContent='正在打开独立罗盘窗口…';
+ try{
+  const response=await timedFetch('/api/compass/open',{method:'POST',headers:{'X-Tool-Token':token||'','Content-Type':'application/json'},body:'{}'},60000);
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||'选品窗口打开失败');
+  note.textContent=result.message;
+ }catch(error){note.textContent=error.message;}
+ finally{compassOpening=false;buttons.forEach(button=>button.disabled=false);}
+}
+window.yidaobujianStageSourceLinks = async links => {
+  const previous = current;
+  show('source');
+  const frame = pages.source;
+  try {
+    if (!frame.contentWindow.appendCompassLinks) {
+      await new Promise((resolve, reject) => {
+        function loaded() { clearTimeout(timeout); resolve(); }
+        const timeout = setTimeout(() => {
+          frame.removeEventListener('load', loaded);
+          reject(Error('溯源页面未加载，请稍后重试。'));
+        }, 6000);
+        frame.addEventListener('load', loaded, {once: true});
+      });
+    }
+    if (!frame.contentWindow.appendCompassLinks) throw Error('溯源页面未加载，请稍后重试。');
+    return frame.contentWindow.appendCompassLinks(links);
+  } catch (error) { if (current === 'source') show(previous); throw error; }
+};
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.getElementById('homeButton').onclick=()=>show('home');const collapse=document.getElementById('collapse');function fold(value){document.body.classList.toggle('collapsed',value);collapse.setAttribute('aria-expanded',String(!value));collapse.title=value?'展开侧栏':'折叠侧栏';collapse.setAttribute('aria-label',collapse.title);localStorage.setItem('yidaobujian-collapsed',String(value));}collapse.onclick=()=>fold(!document.body.classList.contains('collapsed'));fold(localStorage.getItem('yidaobujian-collapsed')==='true');show(sessionStorage.getItem('yidaobujian-page')!=='compass'&&names[sessionStorage.getItem('yidaobujian-page')]?sessionStorage.getItem('yidaobujian-page'):'home');
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!Object.values(pages).some(f=>f.contentWindow===e.source)||e.data?.type!=='yidaobujian-navigate')return;show(e.data.page)});
+document.getElementById('toolSearch').oninput=e=>{const term=e.target.value.trim().toLowerCase();const grid=document.getElementById('toolGrid');grid.querySelectorAll('.tool').forEach(b=>b.hidden=!b.dataset.search.toLowerCase().includes(term));grid.querySelectorAll('.tool-category').forEach(label=>{let next=label.nextElementSibling,visible=false;while(next&&!next.classList.contains('tool-category')){if(!next.hidden)visible=true;next=next.nextElementSibling}label.hidden=!visible});document.getElementById('toolEmpty').hidden=!!grid.querySelector('.tool:not([hidden])');};
+const running=new Set(['running','rendering','verifying','analyzing','resolving','downloading','uploading','processing','submitted','checking']);let connectionNeedsLaunch=false;async function read(route){const res=await timedFetch('/api/'+route,{headers:{'X-Tool-Token':token||''}},8000);if(!res.ok){const e=Error(res.status===403?'连接凭证已失效，请关闭旧网页并双击启动yidaobujian.vbs重新打开':'功能状态读取失败（'+res.status+'）');e.status=res.status;throw e;}return res.json();}async function refresh(){try{if(!token){const e=Error('请从软件文件夹双击启动 yidaobujian，不要使用旧网址或书签。');e.status=403;throw e;}const results=await Promise.allSettled([read('state'),read('studio/state'),read('convert/state'),read('automation/state'),read('qianchuan/state')]);const denied=results.find(r=>r.status==='rejected'&&r.reason?.status===403);if(denied)throw denied.reason;const unavailable=results.map((r,i)=>r.status==='rejected'?['溯源','黄金3秒','格式转换','自动化混剪','千川上传'][i]:null).filter(Boolean);if(unavailable.length===results.length)throw Error('本地服务暂未响应，请从软件文件夹重新打开 yidaobujian。');const states=results.map(r=>r.status==='fulfilled'?r.value:{jobs:[]});const all=states.flatMap((s,i)=>(s.jobs||[]).map(j=>({...j,page:i===0?'source':i===1?(j.mode||'golden'):i===2?'convert':i===3?'automation':'qianchuan'})));const connection=document.getElementById('connection');connection.textContent=unavailable.length?'部分功能状态未更新':'本地服务已连接';connection.dataset.state=unavailable.length?'warning':'connected';const prefix=unavailable.length?'≥ ':'';document.getElementById('active').textContent=prefix+all.filter(j=>running.has(j.status)).length;document.getElementById('waiting').textContent=prefix+all.filter(j=>j.status==='queued').length;document.getElementById('done').textContent=prefix+all.filter(j=>j.status==='done').length;const issues=all.filter(j=>['error','upload_failed','invalid','uncertain'].includes(j.status));document.getElementById('attention').textContent=prefix+issues.length;document.getElementById('disk').textContent=Number.isFinite(states[1].diskFree)?(states[1].diskFree/1073741824).toFixed(1)+' GB':'—';document.getElementById('buildLabel').textContent=(states[0].version||'').split('-')[0]||'界面新版';document.getElementById('updatedAt').textContent='更新于 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});const activity=document.getElementById('activity');const box=activity.cloneNode(false);const live=all.filter(j=>running.has(j.status)||j.status==='queued');if(!live.length){const p=document.createElement('p');p.className='empty';p.textContent=unavailable.length?'可连接功能暂无活动任务；未连接的状态稍后重试。':states.some(s=>s.checking)?'正在检查素材与可用空间…':'暂无运行中的任务。';box.append(p);}const recent=issues.slice().sort((a,b)=>Date.parse(b.updated||b.finishedAt||b.created||0)-Date.parse(a.updated||a.finishedAt||a.created||0)).slice(0,3);for(const j of [...live.slice(0,8),...recent]){const issue=issues.includes(j),row=document.createElement('div');row.className='activity-row'+(issue?' issue':'');const dot=document.createElement('span');dot.className='status-dot';const text=document.createElement('div'),title=document.createElement('strong'),note=document.createElement('small'),button=document.createElement('button');title.textContent=names[j.page]+' · '+(j.filename||j.title||j.name||'当前任务');note.textContent=(issue?'需处理 · ':'')+(j.message||'处理中')+(!issue&&j.page!=='qianchuan'&&Number.isFinite(j.percent)?' · '+Math.round(j.percent)+'%':'');if(issue&&j.message)note.title=j.message;button.textContent=issue?'查看结果':'查看进度';button.onclick=()=>show(j.page);text.append(title,note);row.append(dot,text,button);box.append(row);}if(live.length>8){const p=document.createElement('p');p.className='hint';p.textContent='还有 '+(live.length-8)+' 条任务，进入对应功能可查看全部。';box.append(p);}if(!activity.isEqualNode(box)){const scrollTop=activity.scrollTop;activity.replaceChildren(...box.childNodes);activity.scrollTop=scrollTop;}}catch(e){connectionNeedsLaunch=e.status===403;const connection=document.getElementById('connection');connection.textContent=connectionNeedsLaunch?'请从启动文件重新打开':'本地服务暂未响应';connection.dataset.state='error';document.getElementById('activity').textContent=e.message||'暂时无法读取任务';}finally{if(!connectionNeedsLaunch)setTimeout(refresh,document.hidden?12000:5000);}}refresh();
+async function refreshAccount(){try{const s=await read('account/state');document.getElementById('quickName').textContent=s.profile.nickname;document.getElementById('quickMember').textContent=s.membership.label+(s.membership.status==='trial'?' · '+Math.ceil(s.membership.remainingSeconds/3600)+' 小时内到期':'');}catch{document.getElementById('quickMember').textContent='授权状态暂不可用';}finally{setTimeout(refreshAccount,60000)}}refreshAccount();
+</script></body></html>
