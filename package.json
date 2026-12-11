@@ -1,0 +1,14 @@
+{
+  "name": "yidaobujian-source-review",
+  "version": "0.0.0-review",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "一刀不剪 source candidate; publication and licensing pending owner review",
+  "scripts": {
+    "check": "node scripts/check-source.cjs",
+    "test:core": "node tests/core.test.cjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
