@@ -1,14 +1,20 @@
 {
-  "name": "yidaobujian-source-review",
-  "version": "0.0.0-review",
+  "name": "yidaobujian",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "一刀不剪：本地视频工作台与浏览器辅助插件源码",
+  "description": "一刀不剪：免费本地视频工作台与浏览器插件",
   "scripts": {
     "check": "node scripts/check-source.cjs",
-    "test:core": "node tests/core.test.cjs"
+    "test:core": "node tests/core.test.cjs",
+    "doctor": "node scripts/doctor.cjs",
+    "smoke": "node scripts/smoke.cjs",
+    "test": "node --test tests/*.test.cjs"
   },
   "engines": {
     "node": ">=24"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.0"
   }
 }
