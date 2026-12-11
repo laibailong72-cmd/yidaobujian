@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const {chromium} = require('../runtime/qianchuan-browser/package');
+const {chromium} = require('playwright-core');
 const {edgePath} = require('./browser.cjs');
 const origin = 'https://compass.jinritemai.com';
 
@@ -16,26 +16,9 @@ class CompassWindow {
   }
 
   extensionPaths() {
-    return ['compass-categories', 'compass-video-jump'].map(name => {
-      const directory = path.join(this.root, 'extensions', name);
-      const manifestFile = path.join(directory, 'manifest.json');
-      if (!fs.existsSync(manifestFile)) throw Error('罗盘组件不完整，请重新安装完整的 一刀不剪。');
-      const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-      const scripts = [
-        manifest.background?.service_worker,
-        manifest.action?.default_popup,
-        ...(manifest.content_scripts || []).flatMap(script => [...(script.js || []), ...(script.css || [])]),
-        ...(manifest.declarative_net_request?.rule_resources || []).map(rule => rule.path),
-      ].filter(Boolean);
-      if (name === 'compass-video-jump') scripts.push('background.js', 'yidaobujian-tabs.js', 'yidaobujian-background.js', 'yidaobujian-main-registration.js', ...JSON.parse(fs.readFileSync(path.join(directory, 'yidaobujian-main-scripts.json'), 'utf8')).flatMap(item => item.js));
-      for (const file of scripts) {
-        const resolved = path.resolve(directory, file);
-        if (!resolved.startsWith(directory + path.sep) || !fs.statSync(resolved, {throwIfNoEntry: false})?.isFile()) {
-          throw Error('罗盘组件缺少文件：' + file);
-        }
-      }
-      return directory;
-    });
+    const directory = path.resolve(this.root, '..', 'browser-extension');
+    if (!fs.existsSync(path.join(directory, 'manifest.json'))) throw Error('插件目录缺失，请保留完整项目目录');
+    return [directory];
   }
 
   open(board = 'product') {
@@ -78,29 +61,11 @@ class CompassWindow {
       });
       this.page = ctx.pages().find(page => page.url().startsWith(origin)) || ctx.pages()[0] || await ctx.newPage();
       if (!this.page.url().startsWith(origin)) await this.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 30000});
-      let manifests = [];
-      const ready = () => manifests.includes('抖店罗盘隐藏类目解锁') && manifests.some(name => name.trim() === '大富豪短视频跳转');
-      for (let attempt = 0; attempt < 100; attempt++) {
-        const workers = ctx.serviceWorkers().filter(worker => worker.url().startsWith('chrome-extension://'));
-        manifests = await Promise.all(workers.map(worker => worker.evaluate(() => chrome.runtime.getManifest().name).catch(() => '')));
-        if (ready()) break;
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-      if (!ready()) {
-        await ctx.close();
-        throw Error('浏览器未能加载选品插件（' + (manifests.join('、') || '未启动') + '），请关闭独立罗盘窗口后重试。');
-      }
-      const jumpWorker = ctx.serviceWorkers().find(worker => worker.url().includes('/yidaobujian-compat-background.js'));
-      const registration = jumpWorker && await jumpWorker.evaluate(async () => await self.yidaobujianMainReady).catch(() => null);
-      if (!registration?.ok) {
-        await ctx.close();
-        throw Error('视频跳转组件未能启动，请更新 Microsoft Edge 后重试。');
-      }
-      const injected = () => this.page.evaluate(() => window.__yidaobujianMainBridgeReady === true).catch(() => false);
-      if (!await injected()) {
-        await this.page.reload({waitUntil: 'domcontentloaded', timeout: 30000});
-        await this.page.waitForFunction(() => window.__yidaobujianMainBridgeReady === true, null, {timeout: 10000});
-      }
+      // Only our bundled MV3 extension is loaded; no private or quota-changing components.
+      // Edge versions may reject command-line loading. The ordinary extension install remains available.
+      const workers = ctx.serviceWorkers().filter(worker => worker.url().startsWith('chrome-extension://'));
+      if (!workers.length) console.warn('如罗盘未显示插件，请按 README 在 Edge 中手动加载 browser-extension。');
+
     } else {
       if (!this.page || this.page.isClosed()) {
         this.page = this.ctx.pages().find(page => page.url().startsWith(origin)) || await this.ctx.newPage();
@@ -115,7 +80,7 @@ class CompassWindow {
       const {windowId} = await cdp.send('Browser.getWindowForTarget');
       await cdp.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'maximized'}});
     } finally { await cdp.detach(); }
-    return {ok: true, url, message: '独立罗盘窗口已打开，全类目和视频跳转组件已加载。'};
+    return {ok: true, url, message: '罗盘窗口已打开；插件未出现时请按使用说明手动加载。'};
   }
 
   async close(permanent = true) {
