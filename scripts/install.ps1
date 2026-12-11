@@ -10,14 +10,20 @@ if($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitOperatingSystem){thro
 if($CheckOnly){if(-not(Test-Path -LiteralPath $node)){throw 'Run install.cmd first.'}; & $node (Join-Path $PSScriptRoot 'doctor.cjs');exit $LASTEXITCODE}
 New-Item -ItemType Directory -Path $runtime,$downloadCache -Force | Out-Null
 $env:TEMP=$downloadCache;$env:TMP=$downloadCache;$env:npm_config_cache=Join-Path $downloadCache 'npm'
-function Get-VerifiedFile([string]$url,[string]$target,[string]$hash){
+function Get-VerifiedFile([string[]]$urls,[string]$target,[string]$hash){
  if(Test-Path -LiteralPath $target){if((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $hash){return}}
  if($Offline){throw ('Missing verified download in offline mode: '+$target)}
- Write-Host ('Downloading '+$url)
  $partial=$target+'.partial'
- Invoke-WebRequest -Uri $url -OutFile $partial -UseBasicParsing -TimeoutSec 900
- if((Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $hash){throw ('SHA256 mismatch: '+$url)}
- Move-Item -LiteralPath $partial -Destination $target -Force
+ foreach($url in $urls){
+  try{
+   Write-Host ('Downloading '+$url)
+   Invoke-WebRequest -Uri $url -OutFile $partial -UseBasicParsing -TimeoutSec 120
+   if((Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $hash){throw 'SHA256 mismatch'}
+   Move-Item -LiteralPath $partial -Destination $target -Force
+   return
+  }catch{Write-Warning ('Download failed: '+$url+'; '+$_.Exception.Message)}
+ }
+ throw ('No verified download succeeded: '+$target+'; check network or try later.')
 }
 $nodeVersion='24.24.0'
 $nodeArchive=Join-Path $downloadCache ('node-v'+$nodeVersion+'-win-x64.zip')
@@ -37,14 +43,10 @@ if((Test-Path -LiteralPath $ffmpeg) -and (Test-Path -LiteralPath $ffprobe)){
  & $ffprobe -version 2>$null | Out-Null;$ffReady=($f1 -eq 0 -and $LASTEXITCODE -eq 0)
 }
 if(-not $ffReady){
- $base='https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip'
- $hashFile=Join-Path $downloadCache 'ffmpeg-release.sha256'
- if(-not $Offline){Invoke-WebRequest -Uri ($base+'.sha256') -OutFile $hashFile -UseBasicParsing -TimeoutSec 60}
- if(-not(Test-Path -LiteralPath $hashFile)){throw 'Missing FFmpeg checksum. Connect to the Internet for the first install.'}
- $hash=[regex]::Match((Get-Content -LiteralPath $hashFile -Raw),'[a-fA-F0-9]{64}').Value
- if(-not $hash){throw 'Invalid FFmpeg checksum response.'}
+ $primary='https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip'
+ $fallback='https://www.gyan.dev/ffmpeg/builds/ffmpeg-9.1-essentials_build.zip'
  $archive=Join-Path $downloadCache 'ffmpeg-release-essentials.zip'
- Get-VerifiedFile $base $archive $hash
+ Get-VerifiedFile @($primary,$fallback) $archive 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
  $unpack=Join-Path $downloadCache 'ffmpeg-unpacked'
  Expand-Archive -LiteralPath $archive -DestinationPath $unpack -Force
  $bins=@(Get-ChildItem -LiteralPath $unpack -Filter ffmpeg.exe -Recurse -File)
