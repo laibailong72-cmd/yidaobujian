@@ -2,8 +2,8 @@
   "name": "yidaobujian-source-review",
   "version": "0.0.0-review",
   "private": true,
-  "license": "UNLICENSED",
-  "description": "一刀不剪 source candidate; publication and licensing pending owner review",
+  "license": "MIT",
+  "description": "一刀不剪：本地视频工作台与浏览器辅助插件源码",
   "scripts": {
     "check": "node scripts/check-source.cjs",
     "test:core": "node tests/core.test.cjs"
